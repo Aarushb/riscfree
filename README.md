@@ -97,6 +97,8 @@ The long-term dream, same one I wrote about in rars_access, is that nobody shoul
 
 If RISC-Free has been useful in your coursework, research, or workflow, consider starring the repository on GitHub so other students, educators, and screen-reader users can find it. If you're in a position to support ongoing development, [GitHub Sponsors](https://github.com/sponsors/Aarushb) helps fund the time and screen-reader/assistive-tech testing needed to keep this tool maintained and free. Bug reports, feature requests, and pull requests are always welcome in [GitHub Issues](https://github.com/Aarushb/riscfree/issues) — if you use a screen reader and something fights you, that is a bug worth filing even if it seems minor.
 
+[![Sponsor on GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-5540d6?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Aarushb)
+
 ## License
 
 [MIT](LICENSE)
