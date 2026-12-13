@@ -1,4 +1,4 @@
 # Python tooling for the UIA functional test and probes (see BUILDING.md).
 pywinauto>=0.6.9
-comtypes>=1.4
+comtypes>=1.5.0
 pillow>=10
