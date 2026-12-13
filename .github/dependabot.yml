@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Workspace crates: wxdragon, prismer, and transitive native deps drift
+  # quietly; a weekly PR keeps the native build from rotting.
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  # The UIA test harness pins its Python tooling here.
+  - package-ecosystem: pip
+    directory: "/tests/uiauto"
+    schedule:
+      interval: weekly
