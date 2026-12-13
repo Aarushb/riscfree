@@ -18,18 +18,23 @@ The workspace has two kinds of crates. The core (`rvasm`, `rvm`, `narration`, `r
    uv pip install --python tests/uiauto/.venv/Scripts/python.exe libclang pywinauto comtypes
    ```
 
-2. Build Prism (the screen reader bridge) and install it inside `target/`:
+2. Build Prism (the screen reader bridge) and install it inside `target/`, automated by the script:
 
-   ```bash
-   cmake -S "$CARGO_HOME/registry/src/<registry>/prism-sys-<ver>/prism" \
-         -B target/prism-build \
-         -DCMAKE_INSTALL_PREFIX="$(pwd)/target/prism-install"
-   cmake --build target/prism-build --config Release --target install --parallel
+   ```powershell
+   powershell -File scripts\build-prism.ps1
    ```
 
-   This builds every backend the platform supports (NVDA, JAWS, SAPI, OneCore, UIA and friends).
+   This builds every backend the platform supports (NVDA, JAWS, SAPI, OneCore, UIA and friends) into `target\prism-install`. Run it once after a `cargo fetch`.
 
-3. Per shell session, before building the GUI or speech crates, two VS Build Tools folders must be on PATH: MSVC `link.exe`, and the standalone CMake **Ninja** folder (`...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja`), whose `ninja.exe` both debug and release builds of the wxDragon C++ glue need. `LIBCLANG_PATH`, `PRISM_LIB_DIR`, and `CMAKE` are set workspace-wide by `.cargo/config.toml`:
+3. Per shell session, before building the GUI or speech crates, two VS Build Tools folders must be on PATH: MSVC `link.exe`, and the standalone CMake **Ninja** folder (`...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja`), whose `ninja.exe` both debug and release builds of the wxDragon C++ glue need. `LIBCLANG_PATH`, `PRISM_LIB_DIR`, and `CMAKE` are set workspace-wide by `.cargo/config.toml`.
+
+   The helper script verifies all of it and sets the paths for the current shell (`-Persist` writes them once for all future terminals):
+
+   ```powershell
+   powershell -File scripts\dev-env.ps1
+   ```
+
+   Manual equivalent, if you prefer:
 
    ```bash
    export PATH="/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/<ver>/bin/Hostx64/x64:$PATH"
@@ -37,7 +42,6 @@ The workspace has two kinds of crates. The core (`rvasm`, `rvm`, `narration`, `r
    export LIBCLANG_PATH="$(pwd)/tests/uiauto/.venv/Lib/site-packages/clang/native"
    ```
 
-A `scripts/dev-env.ps1` may automate this later; for now this file is the source of truth.
 
 ## Packaging (portable zip)
 
