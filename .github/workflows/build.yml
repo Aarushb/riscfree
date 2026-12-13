@@ -53,7 +53,7 @@ jobs:
       - name: Install GTK and native build prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libglib2.0-dev libgl1-mesa-dev libssl-dev pkg-config cmake ninja-build clang libclang-dev
+          sudo apt-get install -y libgtk-3-dev libglib2.0-dev libgl1-mesa-dev libssl-dev libjpeg-dev libtiff-dev libpng-dev pkg-config cmake ninja-build clang libclang-dev
       - name: Locate libclang
         shell: bash
         run: echo "LIBCLANG_PATH=$(ls -d /usr/lib/llvm-*/lib 2>/dev/null | tail -1)" >> "$GITHUB_ENV"
