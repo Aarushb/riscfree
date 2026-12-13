@@ -12,4 +12,4 @@ prism = ["dep:prismer"]
 [dependencies]
 # Prism routes speech to NVDA/JAWS/SAPI-style backends. Pre-1.0, so it sits
 # behind a feature and the Speaker trait keeps fallbacks swappable.
-prismer = { version = "0.1", optional = true }
+prismer = { version = "0.1.7", optional = true }
