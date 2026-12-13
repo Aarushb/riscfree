@@ -112,8 +112,12 @@ fn resolve_where(program: &Program, s: &str) -> Option<(u32, String)> {
         return None;
     }
     if let Ok(line) = s.parse::<u32>() {
-        if let Some(st) = program.statements.iter().find(|st| st.source.line == line) {
-            return Some((st.addr, format!("line {line}")));
+        // Snap forward: a breakpoint on a comment, directive, or bare label
+        // line lands on the first instruction at or after it, the same
+        // convention every line debugger uses. The announcement names the
+        // line the instruction really sits on.
+        if let Some(st) = program.statements.iter().find(|st| st.source.line >= line) {
+            return Some((st.addr, format!("line {}", st.source.line)));
         }
         return None;
     }
@@ -129,7 +133,9 @@ commands (full word or short alias; empty line repeats the last one):
   run | r                   run until a halt, breakpoint, or watchpoint
   back | b                  undo one instruction
   reset                     reset the machine to its initial state
-  break WHERE               set a breakpoint (line, 0x address, or label)
+  break WHERE               set a breakpoint (line, 0x address, or label;
+                            a line lands on the first instruction at or
+                            after it)
   unbreak WHERE             clear one
   breaks                    list breakpoints
   watch ADDR                pause when that address is written
@@ -201,7 +207,10 @@ fn execute(
 ) -> std::io::Result<()> {
     match cmd {
         Command::Step => {
-            if m.is_terminated() {
+            if matches!(
+                m.halt_reason(),
+                Some(rvm::Halt::Exit { .. } | rvm::Halt::DroppedOff | rvm::Halt::Error { .. } | rvm::Halt::Limit)
+            ) {
                 writeln!(out, "The program has exited; reset to run again.")?;
                 return Ok(());
             }
@@ -231,9 +240,21 @@ fn execute(
             print_halts(m, &outcome.events, out)?;
         }
         Command::Run => {
-            if m.is_terminated() {
-                writeln!(out, "The program has exited; reset to run again.")?;
-                return Ok(());
+            // A debugger pause continues past the same spot once (the GUI's
+            // F5 behavior); a finished program needs reset first.
+            match m.halt_reason() {
+                None => {}
+                Some(
+                    rvm::Halt::Breakpoint
+                    | rvm::Halt::Ebreak
+                    | rvm::Halt::Watchpoint { .. }
+                    | rvm::Halt::Memcheck { .. }
+                    | rvm::Halt::CallingConvention { .. },
+                ) => m.continue_after_stop(),
+                Some(_) => {
+                    writeln!(out, "The program has finished; reset to run again.")?;
+                    return Ok(());
+                }
             }
             let events = m.run(None);
             print_halts(m, &events, out)?;
@@ -543,6 +564,58 @@ mod tests {
         assert!(out.contains("Stopped at breakpoint"), "{out}");
         // a0 executed exactly two increments before the stop.
         assert!(out.contains("= 2 ("), "{out}");
+    }
+
+    #[test]
+    fn break_by_line_snaps_past_directives_and_comments() {
+        // Line 5 is ".globl main"; line 6 is the bare label "main:"; the
+        // first instruction is on line 7. A breakpoint on any of those
+        // lines lands on that instruction.
+        let mut m = machine_for(
+            "# comment
+# another
+# third
+.text
+.globl main
+main:
+    li a0, 5
+    li a7, 10
+    ecall
+",
+        );
+        let out = scripted(&mut m, "break 5
+run
+quit
+");
+        assert!(out.contains("Breakpoint on at line 7"), "{out}");
+        assert!(out.contains("Stopped at breakpoint, line 7"), "{out}");
+        // Beyond the last instruction there is nothing to snap to.
+        let out = scripted(&mut m, "break 99
+quit
+");
+        assert!(out.contains("No line, address, or label matches '99'"), "{out}");
+    }
+
+    #[test]
+    fn run_at_a_breakpoint_continues_past_it() {
+        // The GUI's F5 behavior: a debugger pause continues, a finished
+        // program refuses.
+        let mut m = machine_for("addi a0, zero, 1
+addi a0, a0, 1
+addi a0, a0, 1
+li a7, 10
+ecall
+");
+        let out = scripted(&mut m, "break 3
+run
+run
+regs
+quit
+");
+        assert!(out.contains("Stopped at breakpoint, line 3"), "{out}");
+        // The second run continued past the same breakpoint and finished.
+        assert!(out.contains("Program finished"), "{out}");
+        assert!(out.contains("= 3 ("), "{out}");
     }
 
     #[test]
