@@ -37,6 +37,17 @@ The workspace has two kinds of crates. The core (`rvasm`, `rvm`, `narration`, `r
    ```
 
 
+## Linux
+
+The core crates and the CLI (interactive debugger included) are pure Rust and build anywhere; setup mirrors the Windows flow:
+
+```bash
+./scripts/setup.sh        # system packages, libclang, Rust itself if missing
+cargo build --release -p riscfree-cli
+```
+
+The GUI also builds on Linux (GTK through wxdragon; the same vendored wxWidgets and prism compiles). It needs a display, and the packages setup.sh installs. One honest caveat: our screen reader verification to date is Windows-only (UIA with NVDA). The GUI's accessibility on Linux goes through GTK's AT-SPI layer and is not yet verified with Orca; the CLI is the known-good Linux experience until that check is done.
+
 ## Packaging (portable zip)
 
 The distribution is a plain zip: no installer UI to verify with a screen reader, no admin rights, updates by replacing the files.
