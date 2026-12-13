@@ -1,0 +1,48 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # The core crates and the CLI (interactive debugger included) are pure
+  # Rust: they build and test with no native dependencies on either platform.
+  core-and-cli:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test core crates and the CLI
+        run: cargo test -p rvasm -p rvm -p narration -p riscfree-cli
+
+  # The full workspace on Windows: the GUI (wxdragon vendors wxWidgets) and
+  # speech (prism-sys vendors prism) compile their C++ in cargo's build
+  # script, exactly like a from-source machine build.
+  windows-full:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install libclang for bindgen
+        run: choco install llvm -y
+      - name: Locate build tools and export environment
+        shell: pwsh
+        run: |
+          $ninja = Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio" -Recurse -Filter ninja.exe -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+          $clDir = Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio" -Recurse -Filter cl.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "Hostx64\x64$" } |
+            Select-Object -First 1 -ExpandProperty DirectoryName
+          $cmakeBin = Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio" -Recurse -Filter cmake.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "CMake\bin$" } |
+            Select-Object -First 1 -ExpandProperty DirectoryName
+          "PATH=$ninja;$cmakeBin;$clDir;$env:PATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build the workspace
+        run: cargo build --workspace
+      - name: Test the workspace
+        run: cargo test --workspace
