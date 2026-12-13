@@ -5,6 +5,7 @@ mod repl;
 
 use rvasm::{AsmConfig, InputFile};
 use rvm::{Event, Halt, Machine, MachineConfig, StdHost};
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -125,9 +126,14 @@ fn main() -> ExitCode {
         machine.set_timer(interval);
     }
     if interactive {
-        let stdin = std::io::stdin();
-        let stdout = std::io::stdout();
-        if repl::run_repl(&mut machine, &mut stdin.lock(), &mut stdout.lock()).is_err() {
+        let result = if std::io::stdin().is_terminal() {
+            repl::run_repl_tty(&mut machine)
+        } else {
+            let stdin = std::io::stdin();
+            let stdout = std::io::stdout();
+            repl::run_repl(&mut machine, &mut stdin.lock(), &mut stdout.lock())
+        };
+        if result.is_err() {
             eprintln!("interactive session I/O failed");
             return ExitCode::from(1);
         }

@@ -152,9 +152,76 @@ commands (full word or short alias; empty line repeats the last one):
 /// Runs the debugger loop. Returns when the user quits. Program console
 /// output does not come through `out`: the machine's host writes it to the
 /// real stdout as it is produced, interleaved with these announcements.
+trait LineSource {
+    /// Returns None on end of input. The prompt is written by the source:
+    /// rustyline renders it itself, piped mode prints it plain.
+    fn read(&mut self, prompt: &str, out: &mut dyn Write) -> std::io::Result<Option<String>>;
+}
+
+struct Piped<'a> {
+    input: &'a mut dyn BufRead,
+}
+
+impl LineSource for Piped<'_> {
+    fn read(&mut self, prompt: &str, out: &mut dyn Write) -> std::io::Result<Option<String>> {
+        write!(out, "{prompt}")?;
+        out.flush()?;
+        let mut line = String::new();
+        if self.input.read_line(&mut line)? == 0 {
+            return Ok(None);
+        }
+        Ok(Some(line))
+    }
+}
+
+/// Real-terminal input: rustyline gives up-arrow history and line editing.
+struct TtyInput {
+    editor: rustyline::DefaultEditor,
+}
+
+impl TtyInput {
+    fn new() -> std::io::Result<Self> {
+        let editor = rustyline::DefaultEditor::new()
+            .map_err(|e| std::io::Error::other(format!("terminal input: {e}")))?;
+        Ok(TtyInput { editor })
+    }
+}
+
+impl LineSource for TtyInput {
+    fn read(&mut self, prompt: &str, _out: &mut dyn Write) -> std::io::Result<Option<String>> {
+        match self.editor.readline(prompt) {
+            Ok(line) => {
+                let _ = self.editor.add_history_entry(line.trim());
+                Ok(Some(line))
+            }
+            Err(rustyline::error::ReadlineError::Interrupted)
+            | Err(rustyline::error::ReadlineError::Eof) => Ok(None),
+            Err(e) => Err(std::io::Error::other(format!("terminal input: {e}"))),
+        }
+    }
+}
+
+/// Runs the debugger loop with piped input (tests, scripting): plain cooked
+/// reads, zero terminal control codes.
 pub fn run_repl(
     m: &mut Machine,
     input: &mut dyn BufRead,
+    out: &mut dyn Write,
+) -> std::io::Result<()> {
+    let mut source = Piped { input };
+    run_loop(m, &mut source, out)
+}
+
+/// The tty entrypoint: up-arrow history and line editing.
+pub fn run_repl_tty(m: &mut Machine) -> std::io::Result<()> {
+    let mut source = TtyInput::new()?;
+    let mut out = std::io::stdout();
+    run_loop(m, &mut source, &mut out)
+}
+
+fn run_loop(
+    m: &mut Machine,
+    source: &mut dyn LineSource,
     out: &mut dyn Write,
 ) -> std::io::Result<()> {
     let mut last: Option<Command> = None;
@@ -166,13 +233,10 @@ pub fn run_repl(
         "Interactive debugger. Enter steps; help lists commands."
     )?;
     loop {
-        write!(out, "riscfree> ")?;
-        out.flush()?;
-        let mut line = String::new();
-        if input.read_line(&mut line)? == 0 {
+        let Some(line) = source.read("riscfree> ", out)? else {
             writeln!(out, " quit")?;
             return Ok(());
-        }
+        };
         let line = line.trim();
         let cmd = if line.is_empty() {
             match last.clone() {
@@ -209,7 +273,12 @@ fn execute(
         Command::Step => {
             if matches!(
                 m.halt_reason(),
-                Some(rvm::Halt::Exit { .. } | rvm::Halt::DroppedOff | rvm::Halt::Error { .. } | rvm::Halt::Limit)
+                Some(
+                    rvm::Halt::Exit { .. }
+                        | rvm::Halt::DroppedOff
+                        | rvm::Halt::Error { .. }
+                        | rvm::Halt::Limit
+                )
             ) {
                 writeln!(out, "The program has exited; reset to run again.")?;
                 return Ok(());
@@ -287,6 +356,13 @@ fn execute(
                 m.set_breakpoint(addr, true);
                 breaks.push(addr);
                 writeln!(out, "Breakpoint on at {desc} (0x{addr:08x}).")?;
+                if addr < m.pc() {
+                    writeln!(
+                        out,
+                        "The pc is already past it (0x{:08x}); reset to run from the top.",
+                        m.pc()
+                    )?;
+                }
             }
             None => writeln!(out, "No line, address, or label matches '{where_}'.")?,
         },
@@ -583,35 +659,49 @@ main:
     ecall
 ",
         );
-        let out = scripted(&mut m, "break 5
+        let out = scripted(
+            &mut m,
+            "break 5
 run
 quit
-");
+",
+        );
         assert!(out.contains("Breakpoint on at line 7"), "{out}");
         assert!(out.contains("Stopped at breakpoint, line 7"), "{out}");
         // Beyond the last instruction there is nothing to snap to.
-        let out = scripted(&mut m, "break 99
+        let out = scripted(
+            &mut m,
+            "break 99
 quit
-");
-        assert!(out.contains("No line, address, or label matches '99'"), "{out}");
+",
+        );
+        assert!(
+            out.contains("No line, address, or label matches '99'"),
+            "{out}"
+        );
     }
 
     #[test]
     fn run_at_a_breakpoint_continues_past_it() {
         // The GUI's F5 behavior: a debugger pause continues, a finished
         // program refuses.
-        let mut m = machine_for("addi a0, zero, 1
+        let mut m = machine_for(
+            "addi a0, zero, 1
 addi a0, a0, 1
 addi a0, a0, 1
 li a7, 10
 ecall
-");
-        let out = scripted(&mut m, "break 3
+",
+        );
+        let out = scripted(
+            &mut m,
+            "break 3
 run
 run
 regs
 quit
-");
+",
+        );
         assert!(out.contains("Stopped at breakpoint, line 3"), "{out}");
         // The second run continued past the same breakpoint and finished.
         assert!(out.contains("Program finished"), "{out}");

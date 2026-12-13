@@ -8,6 +8,7 @@ license.workspace = true
 rvasm = { workspace = true }
 rvm = { workspace = true }
 narration = { workspace = true }
+rustyline = "19"
 
 [dev-dependencies]
 rvm = { workspace = true }
