@@ -7,9 +7,13 @@ license.workspace = true
 [features]
 default = ["prism"]
 # Prism screen reader bridge (builds the Prism C++ core; needs cmake + MSVC).
-prism = ["dep:prismer"]
+prism = ["dep:prismer", "dep:prism-sys"]
 
 [dependencies]
 # Prism routes speech to NVDA/JAWS/SAPI-style backends. Pre-1.0, so it sits
 # behind a feature and the Speaker trait keeps fallbacks swappable.
 prismer = { version = "0.1.7", optional = true }
+# Enabling prism-sys's static feature (feature unification applies it to
+# prismer's copy too) makes prism-sys vendor and build prism itself and
+# link it into the executable: no manual cmake step, no prism.dll to stage.
+prism-sys = { version = "0.1.7", optional = true, features = ["static"] }

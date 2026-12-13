@@ -18,15 +18,9 @@ The workspace has two kinds of crates. The core (`rvasm`, `rvm`, `narration`, `r
    uv pip install --python tests/uiauto/.venv/Scripts/python.exe libclang pywinauto comtypes
    ```
 
-2. Build Prism (the screen reader bridge) and install it inside `target/`, automated by the script:
+2. Nothing to build by hand: prism (the screen reader bridge) vendors itself. The speech crate enables prism-sys's `static` feature, so cargo compiles prism automatically and links it into the executable. There is no prism.dll to build, ship, or stage, and the old manual cmake step is gone. Prism's own backends still load at runtime from wherever each screen reader installs its bridge.
 
-   ```powershell
-   powershell -File scripts\build-prism.ps1
-   ```
-
-   This builds every backend the platform supports (NVDA, JAWS, SAPI, OneCore, UIA and friends) into `target\prism-install`. Run it once after a `cargo fetch`.
-
-3. Per shell session, before building the GUI or speech crates, two VS Build Tools folders must be on PATH: MSVC `link.exe`, and the standalone CMake **Ninja** folder (`...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja`), whose `ninja.exe` both debug and release builds of the wxDragon C++ glue need. `LIBCLANG_PATH`, `PRISM_LIB_DIR`, and `CMAKE` are set workspace-wide by `.cargo/config.toml`.
+3. Per shell session, before building the GUI or speech crates, two VS Build Tools folders must be on PATH: MSVC `link.exe`, and the standalone CMake **Ninja** folder (`...\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja`), whose `ninja.exe` the vendored wxdragon and prism builds both need. `LIBCLANG_PATH` and `CMAKE` are set workspace-wide by `.cargo/config.toml`.
 
    The helper script verifies all of it and sets the paths for the current shell (`-Persist` writes them once for all future terminals):
 

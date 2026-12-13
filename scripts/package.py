@@ -1,5 +1,4 @@
-"""Package a portable Windows zip: release binaries, prism.dll, and a
-first-run note. The zip is the distribution: no installer UI, no admin
+"""Package a portable Windows zip: release binaries and a first-run note. The zip is the distribution: no installer UI, no admin
 rights, updates by replacing the files.
 
 Usage: python scripts/package.py (after `cargo build --release -p riscfree
@@ -30,7 +29,7 @@ ever goes quiet, use File > Reconnect screen reader speech.
 
 def main() -> int:
     release = REPO / "target" / "release"
-    needed = [release / "riscfree.exe", release / "riscfree-cli.exe", release / "prism.dll"]
+    needed = [release / "riscfree.exe", release / "riscfree-cli.exe"]
     missing = [p for p in needed if not p.exists()]
     if missing:
         print(
