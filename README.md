@@ -24,7 +24,7 @@ RISC-Free: an IDE where accessibility is part of the architecture rather than re
 - An assembler with real diagnostics: errors carry severity, file, line, and column, land in a navigable message list, and jumping to one lands your editor caret on the offending line. Macros, `.eqv`, and the usual directives all work.
 - A debugger: run, pause, step, backstep (yes, undo an instruction), breakpoints, memory watchpoints, memcheck for reads of uninitialized memory, and a calling-convention checker that catches clobbered `s` registers and stack imbalance on function return.
 - The tools RARS courses rely on: bitmap display, digital lab sim with the seven-segment displays and hex keypad, float representation, instruction counter, timer tool, and an instruction decoder.
-- A headless CLI for scripting and autograding: assemble, run, dump registers, and emit JSON Lines execution traces for machine-checked grading.
+- A headless CLI for scripting and autograding: assemble, run, dump registers, and emit JSON Lines execution traces for machine-checked grading. It also carries a full interactive terminal debugger, the native successor to rars_access: step through a program with every changed register announced, set breakpoints and watchpoints by line or label, and inspect memory, all from plain text a screen reader reads natively.
 - A differential corpus of example and test programs, run against RARS itself where RARS can run them, so compatibility is verified rather than assumed.
 
 ## Architecture

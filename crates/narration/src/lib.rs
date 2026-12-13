@@ -27,6 +27,13 @@ fn reg_name(index: usize) -> &'static str {
     ABI.get(index).copied().unwrap_or("??")
 }
 
+/// The standard ABI name for a register index (x0..x31): zero, ra, sp, and
+/// friends. Public so the CLI's interactive debugger prints the same names
+/// the GUI narration uses.
+pub fn register_name(index: usize) -> &'static str {
+    reg_name(index)
+}
+
 /// Result of an assemble run. `first_error` is already formatted as
 /// `file:line:col: message` by the caller.
 pub fn assemble_done(
@@ -308,9 +315,20 @@ mod tests {
     }
 
     #[test]
+    fn register_names_are_public_and_total() {
+        assert_eq!(register_name(0), "zero");
+        assert_eq!(register_name(10), "a0");
+        assert_eq!(register_name(31), "t6");
+        assert_eq!(register_name(99), "??");
+    }
+
+    #[test]
     fn pause_and_stop_announcements() {
         assert_eq!(run_paused(Verbosity::Brief).as_deref(), Some("Paused."));
-        assert_eq!(run_stopped(Verbosity::Brief).as_deref(), Some("Program stopped."));
+        assert_eq!(
+            run_stopped(Verbosity::Brief).as_deref(),
+            Some("Program stopped.")
+        );
         assert_eq!(run_paused(Verbosity::Off), None);
         assert_eq!(run_stopped(Verbosity::Off), None);
     }

@@ -1,6 +1,8 @@
 //! riscfree-cli: headless assembler and simulator. Exit codes: 0 success,
 //! 1 usage error, 2 assembly errors, 3 simulation error.
 
+mod repl;
+
 use rvasm::{AsmConfig, InputFile};
 use rvm::{Event, Halt, Machine, MachineConfig, StdHost};
 use std::process::ExitCode;
@@ -9,6 +11,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut files: Vec<InputFile> = Vec::new();
     let mut run = false;
+    let mut interactive = false;
     let mut max_steps: Option<u64> = None;
     let mut dump_regs = false;
     let mut rv64 = false;
@@ -25,6 +28,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--run" => run = true,
+            "--interactive" | "-i" => interactive = true,
             "--max-steps" => {
                 i += 1;
                 max_steps = args.get(i).and_then(|v| v.parse().ok());
@@ -96,7 +100,7 @@ fn main() -> ExitCode {
     }
     let program = result.program.unwrap();
 
-    if !run {
+    if !run && !interactive {
         println!(
             "assembled {} instructions, {} bytes of data, {} symbols",
             program.statements.len(),
@@ -119,6 +123,15 @@ fn main() -> ExitCode {
     }
     if let Some(interval) = timer_interval {
         machine.set_timer(interval);
+    }
+    if interactive {
+        let stdin = std::io::stdin();
+        let stdout = std::io::stdout();
+        if repl::run_repl(&mut machine, &mut stdin.lock(), &mut stdout.lock()).is_err() {
+            eprintln!("interactive session I/O failed");
+            return ExitCode::from(1);
+        }
+        return ExitCode::SUCCESS;
     }
     if let Some(trace_path) = &trace_path {
         // Per-instruction JSON lines for autograders, written to a file so
@@ -240,6 +253,7 @@ fn print_help() {
         "riscfree-cli [options] <file.s> [more.s ...] [-- program args]\n\
          options:\n\
            --run         assemble and execute\n\
+           --interactive assemble, then enter the interactive debugger (also -i)\n\
            --max-steps N stop after N instructions\n\
            --dump-regs   print non-zero registers after the run
            --rv64        assemble and execute as RV64

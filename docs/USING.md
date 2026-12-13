@@ -67,12 +67,40 @@ The Tools menu opens the optional instruments, each in its own window:
 
 The Settings dialog carries: announcement verbosity (Off, Brief, Verbose), instruction set (RV32 or RV64, applied at the next assemble), memcheck, the calling-convention checker, and compressed instruction support. OK applies and closes, Cancel discards, Escape counts as Cancel.
 
+## The interactive debugger
+
+The CLI has a full terminal debugger, the direct descendant of the rars_access workflow: assemble a file, then step, inspect, and steer the machine with plain text commands that a screen reader reads natively.
+
+```bash
+riscfree-cli --interactive examples/asm/fibonacci.s
+```
+
+The commands mirror the GUI's vocabulary. Enter repeats the last command, which makes it the step key:
+
+```text
+step | s        execute one instruction; the statement and changed
+                registers are announced, for example "add a0, a0, 3. a0 is 8"
+run | r         run until a halt, breakpoint, or watchpoint
+back | b        undo one instruction; the undo is announced
+reset           back to the initial state
+break WHERE     breakpoint on a line number, 0x address, or label
+unbreak WHERE, breaks
+watch ADDR      pause when that address is written; unwatch ID, watches
+regs, reg NAME  the non-zero registers, or one register
+mem ADDR [N]    a hex and ASCII dump of memory
+pc, disasm [N]  where the program is and what comes next
+help, quit
+```
+
+Being line-based is deliberate: nothing redraws, nothing overwrites, and output only ever grows, which is exactly the surface console screen readers handle best.
+
 ## Command line
 
 ```text
 riscfree-cli [options] <file.s> [more.s ...] [-- program args]
 
 --run              assemble and execute
+--interactive      assemble, then enter the interactive debugger (also -i)
 --max-steps N      stop after N instructions
 --dump-regs        print non-zero registers after the run
 --rv64             assemble and execute as RV64
