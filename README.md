@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/images/riscfree-linux.png" alt="The same IDE running natively on Linux (Ubuntu 24.04) through GTK: identical layout, menus, and panes" width="760">
+</p>
+
+<p align="center">
   <img src="docs/images/repl-terminal.png" alt="The interactive terminal debugger stepping through add_demo.s: step announcements with register changes, a register dump, and the program counter" width="760">
 </p>
 
