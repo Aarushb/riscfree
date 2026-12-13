@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "narration"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rvm",
 ]
@@ -922,7 +922,7 @@ dependencies = [
 
 [[package]]
 name = "riscfree"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "narration",
  "rvasm",
@@ -933,7 +933,7 @@ dependencies = [
 
 [[package]]
 name = "riscfree-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "narration",
  "rustyline",
@@ -997,11 +997,11 @@ dependencies = [
 
 [[package]]
 name = "rvasm"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "rvm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rvasm",
 ]
@@ -1114,7 +1114,7 @@ dependencies = [
 
 [[package]]
 name = "speech"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "prism-sys",
  "prismer",
