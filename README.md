@@ -10,6 +10,10 @@
   <img src="docs/images/screenshot_main.png" alt="RISC-Free desktop IDE showing line-numbered RISC-V assembly source code, toolbar controls for assemble, run, step, and registers inspection pane" width="760">
 </p>
 
+<p align="center">
+  <img src="docs/images/repl-terminal.png" alt="The interactive terminal debugger stepping through add_demo.s: step announcements with register changes, a register dump, and the program counter" width="760">
+</p>
+
 An accessibility-first RISC-V assembler, emulator, and IDE for the desktop, built to replace RARS for coursework. Native Windows app, written in Rust.
 
 ## Why this exists
