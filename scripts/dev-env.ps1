@@ -45,8 +45,10 @@ if ($missing.Count -gt 0) {
     exit 1
 }
 
-# Ninja must be on PATH for the wxdragon cmake build; MSVC bin for link.exe.
-$env:PATH = "$ninja;$clDir;$env:PATH"
+# Ninja must be on PATH for the vendored cmake builds (wxdragon and prism);
+# MSVC bin for link.exe; cmake's bin carries cmake.exe itself.
+$cmakeBin = Join-Path $vsRoot "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin"
+$env:PATH = "$ninja;$cmakeBin;$clDir;$env:PATH"
 # LIBCLANG_PATH is also set workspace-wide by .cargo/config.toml; export it
 # here too so non-cargo tooling (bindgen probes) sees it.
 $env:LIBCLANG_PATH = (Resolve-Path $libclang).Path
@@ -55,7 +57,7 @@ Write-Host ""
 Write-Host "Environment ready: cargo build --workspace"
 
 if ($Persist) {
-    [Environment]::SetEnvironmentVariable("PATH", "$ninja;$clDir;" + [Environment]::GetEnvironmentVariable("PATH", "User"), "User")
+    [Environment]::SetEnvironmentVariable("PATH", "$ninja;$cmakeBin;$clDir;" + [Environment]::GetEnvironmentVariable("PATH", "User"), "User")
     [Environment]::SetEnvironmentVariable("LIBCLANG_PATH", (Resolve-Path $libclang).Path, "User")
     Write-Host "Persisted to the user environment; new terminals pick this up."
 }
