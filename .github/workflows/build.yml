@@ -19,6 +19,46 @@ jobs:
       - name: Test core crates and the CLI
         run: cargo test -p rvasm -p rvm -p narration -p riscfree-cli
 
+  # Stage 1 of Linux: the interactive debugger ships as a static-ish
+  # tarball (pure Rust, no native deps). Attached to releases on tag pushes.
+  linux-cli:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the CLI
+        run: cargo build --release -p riscfree-cli
+      - name: Package
+        run: |
+          tar -czf riscfree-cli-linux-x64.tar.gz -C target/release riscfree-cli
+      - name: Attach to the release on tag pushes
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" riscfree-cli-linux-x64.tar.gz --clobber
+
+  # Stage 2 of Linux: the GUI. wxdragon targets GTK there and prism-sys
+  # vendors prism the same way, but the accessibility question (do our
+  # labels reach AT-SPI and Orca) is a separate, human-verified step. This
+  # job answers only: does it build? Failure here must not block main.
+  linux-gui-experiment:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install GTK and native build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libglib2.0-dev libgl1-mesa-dev pkg-config cmake ninja-build clang libclang-dev
+      - name: Build the GUI
+        run: cargo build -p riscfree
+        env:
+          LIBCLANG_PATH: /usr/lib/llvm-18/lib
+
   # The full workspace on Windows: the GUI (wxdragon vendors wxWidgets) and
   # speech (prism-sys vendors prism) compile their C++ in cargo's build
   # script, exactly like a from-source machine build.
