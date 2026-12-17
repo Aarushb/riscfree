@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Interrupt and trap delivery, RARS parity. A trap enters at a delivery
 //! point between instructions: `ucause`/`uepc`/`utval` are written, `ustatus`
 //! stacks UIE into UPIE, and the pc redirects through `utvec` (vectored mode

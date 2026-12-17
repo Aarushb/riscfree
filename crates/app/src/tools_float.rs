@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Float Representation: RARS's bit-level float inspector, rebuilt with
 //! accessible, labeled controls. Converts between raw bits and float values
 //! in both directions; no machine state involved.

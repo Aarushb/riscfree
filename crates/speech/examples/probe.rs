@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Spike 2 probe: which speech backends can Prism reach on this machine,
 //! and does an utterance actually go out? Prints backend facts to stdout,
 //! then speaks two short phrases (the second interrupts the first).

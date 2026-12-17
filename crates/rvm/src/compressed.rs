@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! C (compressed) instruction expansion: a 16-bit word maps to its 32-bit
 //! equivalent, which then flows through the normal decode path. Layouts
 //! follow the RISC-V C chapter; register slices x8-x15 decode with +8.

@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Digital Lab Sim: two seven-segment displays and a hex keypad, driven
 //! through the machine's MMIO registers. The displays read as lit-segment
 //! letters plus the recognized digit when the pattern matches the standard
