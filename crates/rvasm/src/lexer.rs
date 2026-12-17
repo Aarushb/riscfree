@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Line tokenizer. Produces positioned tokens; the parser in `asm` does the
 //! grammar. No regex anywhere, per the performance budget.
 

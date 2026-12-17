@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! Tools: the RARS tool family rebuilt accessibility-first. Each visual tool
 //! ships with a textual twin that carries the same information, per the PRD's
 //! requirement that no tool be usable only by eye.

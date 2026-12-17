@@ -1,6 +1,6 @@
 # RISC-Free
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](LICENSE)
 [![Rust: 1.85+](https://img.shields.io/badge/Rust-1.85+-orange.svg?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-brightgreen.svg)]()
 [![Target: RV32 | RV64](https://img.shields.io/badge/ISA-RV32%20%7C%20RV64-informational.svg)]()
@@ -109,4 +109,4 @@ If RISC-Free has been useful in your coursework, research, or workflow, consider
 
 ## License
 
-[MIT](LICENSE)
+Released under the [Mozilla Public License 2.0](LICENSE). Versions published before the change to MPL-2.0 were released under the MIT License, and those copies stay under it.

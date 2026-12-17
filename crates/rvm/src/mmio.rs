@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! MMIO devices at 0xffff0000: RARS's Keyboard and Display Simulator ports.
 //! The receiver holds keystrokes polled from the host; the transmitter
 //! forwards bytes to the host console. Interrupt sources live here too: the

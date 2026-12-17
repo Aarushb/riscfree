@@ -1,3 +1,8 @@
+// Copyright (c) 2026 Aarush Bhat
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //! RISC-Free GUI: the wxDragon front end wired to the rvasm/rvm core.
 //!
 //! Threading model (docs/TECH-SPEC.md section 8): the UI thread owns all
